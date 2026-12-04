@@ -11,8 +11,9 @@ export class Roles {
 
   userId: number = 12309;
   userName: string = "chaymae";
-  userEmail: string = "chaymae95aws@gmail.com";
-  userPassword: string = " chaymae01"
+  userEmail: string = "user@example.com";
+  // Passwords must never be stored in the UI or displayed; only a masked placeholder is shown.
+  readonly maskedPassword: string = "••••••••";
   //userProfilePic: object = ; TODO
   language: string="";
 
