@@ -34,3 +34,6 @@ build/
 
 ### Eclipse/VS Code build output ###
 bin/
+
+### foodBook ###
+media/
