@@ -1,0 +1,129 @@
+@if (notFound()) {
+  <div class="pad">
+    <a routerLink="/" class="back">← {{ i18n.t('back') }}</a>
+    <p>{{ i18n.t('notFound') }}</p>
+  </div>
+} @else if (place(); as p) {
+  <header class="hero" [style.background]="p.photoUrl ? 'url(' + p.photoUrl + ') center/cover' : 'linear-gradient(135deg, ' + color() + ', ' + color() + 'aa)'">
+    <a routerLink="/" class="back-btn" [attr.aria-label]="i18n.t('back')">←</a>
+    <button class="save-btn" (click)="toggleSave()" [attr.aria-pressed]="p.saved" data-testid="save">
+      {{ p.saved ? '★ ' + i18n.t('savedLabel') : '☆ ' + i18n.t('save') }}
+    </button>
+    @if (!p.photoUrl) {<span class="big-emoji">{{ emoji() }}</span>}
+  </header>
+
+  <div class="pad">
+    <h1>{{ p.name }}</h1>
+    @if (!p.verified) {<p class="unverified">ⓘ {{ i18n.t('notVerified') }}</p>}
+    <div class="rating-line">
+      @if (p.rating !== null) {
+        <b>{{ p.rating.toFixed(1) }}</b> <app-stars [value]="p.rating" [size]="16" />
+      }
+      <span class="muted">{{ i18n.reviewsCount(p.reviewCount) }}</span>
+    </div>
+    <p class="muted">
+      {{ i18n.category(p.category) }}@if (p.priceLevel) { · {{ price(p.priceLevel) }}}
+      @for (c of p.cuisines; track c) { · {{ i18n.cuisine(c) }}}
+    </p>
+    <p>
+      @if (p.openNow === null) {
+        <span class="muted">{{ i18n.t('hoursUnknown') }}</span>
+      } @else {
+        <span [class]="p.openNow ? 'open' : 'closed'">{{ p.openNow ? i18n.t('open') : i18n.t('closed') }}</span>
+      }
+    </p>
+
+    <div class="actions">
+      <a class="btn" [href]="directionsUrl()" target="_blank" rel="noopener">🧭 {{ i18n.t('directions') }}</a>
+      @if (p.website) {<a class="btn" [href]="p.website" target="_blank" rel="noopener nofollow">🌐 {{ i18n.t('website') }}</a>}
+      @if (p.phone) {<a class="btn" [href]="'tel:' + p.phone">📞 {{ p.phone }}</a>}
+    </div>
+
+    @if (p.description) {<p>{{ p.description }}</p>}
+    <p class="address">📍 {{ p.address }}<br /><span class="muted">{{ p.neighborhood ? p.neighborhood + ', ' : '' }}{{ p.city }}</span></p>
+
+    @if (p.hours.length) {
+      <button class="section-toggle" (click)="showHours.set(!showHours())" [attr.aria-expanded]="showHours()">
+        🕒 {{ i18n.t('hours') }} <span>{{ showHours() ? '▴' : '▾' }}</span>
+      </button>
+      @if (showHours()) {
+        <table class="hours">
+          @for (d of days; track d) {
+            <tr [class.today]="d === today"><td>{{ i18n.day(d) }}</td><td>{{ hoursOf(d) }}</td></tr>
+          }
+        </table>
+      }
+    }
+
+    @if (p.popularDishes.length) {
+      <h2>{{ i18n.t('popularDishes') }}</h2>
+      <ul class="dishes">
+        @for (d of p.popularDishes; track d.name) {
+          <li><span>👍 {{ d.name }}</span><span class="muted">{{ d.rating.toFixed(1) }} ★ · ×{{ d.mentions }}</span></li>
+        }
+      </ul>
+    }
+
+    @if (p.dishes.length) {
+      <h2>{{ i18n.t('menu') }}</h2>
+      <ul class="dishes">
+        @for (d of p.dishes; track $index) {
+          <li><span>{{ d.name }}</span>@if (d.priceMad !== null) {<span>{{ d.priceMad }} MAD</span>}</li>
+        }
+      </ul>
+    }
+
+    <h2>{{ i18n.t('reviews') }}</h2>
+    @if (p.reviewCount) {
+      <div class="bars">
+        @for (n of stars; track n) {
+          <div class="bar"><span>{{ n }}★</span><span class="track"><span [style.width.%]="share(n)"></span></span><span class="muted">{{ p.ratingDistribution[n] ?? 0 }}</span></div>
+        }
+      </div>
+    }
+    <a class="primary" [routerLink]="['/places', p.id, 'review']" data-testid="write-review">
+      ✍ {{ p.myReviewId ? i18n.t('editReview') : i18n.t('writeReview') }}
+    </a>
+
+    @if (total() > 1) {
+      <select class="sort" [ngModel]="sort()" (ngModelChange)="changeSort($event)" aria-label="sort">
+        <option value="recent">{{ i18n.t('sortRecent') }}</option>
+        <option value="helpful">{{ i18n.t('sortHelpful') }}</option>
+        <option value="rating_high">{{ i18n.t('sortHigh') }}</option>
+        <option value="rating_low">{{ i18n.t('sortLow') }}</option>
+      </select>
+    }
+    @if (!loadingReviews() && reviews().length === 0) {<p class="muted center">{{ i18n.t('noReviews') }}</p>}
+
+    @for (r of reviews(); track r.id) {
+      <article class="review" [attr.data-review]="r.id">
+        <header>
+          <a [routerLink]="['/users', r.author.username]"><app-avatar [user]="r.author" [size]="34" /></a>
+          <div>
+            <a [routerLink]="['/users', r.author.username]" class="author">{{ r.author.displayName }}</a>
+            <div class="muted small">{{ i18n.timeAgo(r.createdAt) }}</div>
+          </div>
+          <app-stars [value]="r.rating" />
+        </header>
+        @if (r.text) {<p>{{ r.text }}</p>}
+        @if (r.dishes.length) {
+          <div class="tags">@for (d of r.dishes; track $index) {<span>{{ d.name }} · {{ d.rating }}★</span>}</div>
+        }
+        @if (r.photos.length) {
+          <div class="photos">@for (url of r.photos; track url) {<a [href]="url" target="_blank"><img [src]="url" alt="" loading="lazy" /></a>}</div>
+        }
+        @if (!r.mine) {
+          <button class="helpful" [class.on]="r.helpfulByMe" (click)="toggleHelpful(r)">👍 {{ i18n.t('helpful') }} ({{ r.helpfulCount }})</button>
+        } @else if (r.helpfulCount) {
+          <span class="muted small">👍 {{ i18n.t('helpful') }} ({{ r.helpfulCount }})</span>
+        }
+      </article>
+    }
+    @if (loadingReviews()) {<p class="muted center">…</p>}
+    @if (!loadingReviews() && reviews().length < total()) {
+      <button class="more" (click)="loadReviews(false)">{{ i18n.t('loadMore') }}</button>
+    }
+  </div>
+} @else {
+  <p class="pad muted">…</p>
+}

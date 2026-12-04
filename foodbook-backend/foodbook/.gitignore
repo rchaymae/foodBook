@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Eclipse/VS Code build output ###
+bin/
+
+### foodBook ###
+media/

@@ -1,0 +1,30 @@
+:host { display: block; height: 100%; }
+.layout { display: grid; grid-template-columns: 420px 1fr; height: 100%; }
+.panel { overflow-y: auto; background: #fff; border-right: 1px solid #eee; box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05); z-index: 2; }
+.map-wrap { position: relative; }
+.map { position: absolute; inset: 0; }
+.area-btn {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 500;
+  border: 0; border-radius: 20px; padding: 8px 16px; background: #fff; color: #333; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); cursor: pointer;
+}
+.pick-hint {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 500;
+  background: #263238; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 14px;
+}
+.locate {
+  position: absolute; right: 12px; bottom: 28px; z-index: 500; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: #fff; font-size: 22px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); cursor: pointer;
+}
+:host ::ng-deep .pin span {
+  display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); font-size: 17px; transition: transform 0.15s;
+}
+:host ::ng-deep .pin.active span { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(224, 83, 61, 0.35); }
+:host ::ng-deep .pin.pick span { background: none; border: 0; box-shadow: none; font-size: 36px; }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+  .panel { order: 2; border-right: 0; border-top: 1px solid #eee; }
+  .map-wrap { order: 1; }
+}

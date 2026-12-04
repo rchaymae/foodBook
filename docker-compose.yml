@@ -1,0 +1,45 @@
+# Whole foodBook stack: PostgreSQL, the Spring Boot API and the Angular web app.
+#   docker compose up --build   →   web app on http://localhost:8081, API on http://localhost:8080
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: foodbook
+      POSTGRES_USER: foodbook
+      POSTGRES_PASSWORD: foodbook
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodbook -d foodbook"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./foodbook-backend/foodbook
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/foodbook
+      DB_USER: foodbook
+      DB_PASSWORD: foodbook
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me-0123456789abcdef}
+      CORS_ALLOWED_ORIGINS: http://localhost:*,http://127.0.0.1:*
+    ports:
+      - "8080:8080"
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./foodbook-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  media:
