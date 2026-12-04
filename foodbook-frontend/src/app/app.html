@@ -1,2 +1,25 @@
-<h1>FoodBook</h1>
-<app-roles></app-roles>
+<header class="top">
+  <a routerLink="/" class="brand">🍽️ <span>food<b>Book</b></span></a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="nav-map">🗺️ <span>{{ i18n.t('map') }}</span></a>
+    <a routerLink="/community" routerLinkActive="active">💬 <span>{{ i18n.t('community') }}</span></a>
+    @if (auth.loggedIn()) {
+      <a routerLink="/saved" routerLinkActive="active">★ <span>{{ i18n.t('saved') }}</span></a>
+    }
+  </nav>
+  <div class="right">
+    <div class="lang" role="group" aria-label="Language">
+      <button [class.on]="i18n.lang() === 'fr'" (click)="i18n.setLang('fr')">FR</button>
+      <button [class.on]="i18n.lang() === 'en'" (click)="i18n.setLang('en')">EN</button>
+    </div>
+    @if (auth.user(); as u) {
+      <a [routerLink]="['/users', u.username]" class="me" [title]="i18n.t('profile')"><app-avatar [user]="u" [size]="32" /></a>
+    } @else {
+      <a routerLink="/login" class="login">{{ i18n.t('login') }}</a>
+    }
+  </div>
+</header>
+<main><router-outlet /></main>
+@if (toast.message()) {
+  <div class="toast" role="status">{{ toast.message() }}</div>
+}

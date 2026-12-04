@@ -1,0 +1,57 @@
+@if (question(); as q) {
+  <div class="chat">
+    <header>
+      <app-avatar [user]="q.author" [size]="40" />
+      <div class="title">
+        <strong>{{ q.text }}</strong>
+        <span class="muted small">{{ q.author.displayName }}@if (q.areaName) { · {{ q.areaName }}} · {{ i18n.timeAgo(q.createdAt) }}</span>
+      </div>
+      <span class="status" [class.on]="live.connected()" data-testid="live">● {{ live.connected() ? i18n.t('live') : i18n.t('reconnecting') }}</span>
+      @if (q.mine) {
+        <button class="resolve" (click)="toggleResolved()">{{ q.resolved ? i18n.t('reopen') : '✓ ' + i18n.t('markResolved') }}</button>
+      } @else if (q.resolved) {
+        <span class="badge">✓ {{ i18n.t('resolved') }}</span>
+      }
+    </header>
+
+    <div class="messages" #scroller data-testid="messages">
+      @if (messages().length === 0) {<p class="muted center">{{ i18n.t('noMessages') }}</p>}
+      @for (m of messages(); track m.id) {
+        <div class="msg" [class.mine]="isMine(m)" [attr.data-message]="m.id">
+          @if (!isMine(m)) {<app-avatar [user]="m.author" [size]="28" />}
+          <div class="bubble">
+            @if (!isMine(m)) {<span class="who">{{ m.author.displayName }}</span>}
+            <span class="text">{{ m.text }}</span>
+            @if (m.place; as p) {
+              <a class="place" [routerLink]="['/places', p.id]">
+                <span class="emoji">{{ emoji[p.category] }}</span>
+                <span><b>{{ p.name }}</b><br /><span class="muted small">@if (p.rating !== null) {{{ p.rating.toFixed(1) }}★ ({{ p.reviewCount }})}@if (p.neighborhood) { · {{ p.neighborhood }}}</span></span>
+              </a>
+            }
+            <span class="time">{{ i18n.timeAgo(m.createdAt) }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (picking()) {
+      <div class="picker">
+        <input #pickInput autofocus [placeholder]="i18n.t('searchHint')" (input)="searchPlaces(pickInput.value)" data-testid="place-picker" />
+        @for (p of pickResults(); track p.id) {
+          <button type="button" (click)="choose(p)" [attr.data-pick]="p.id">{{ emoji[p.category] }} {{ p.name }} <span class="muted small">{{ p.neighborhood }}</span></button>
+        }
+      </div>
+    }
+    @if (attached(); as a) {
+      <div class="attached">{{ emoji[a.category] }} {{ a.name }} <button type="button" (click)="attached.set(null)" aria-label="remove">✕</button></div>
+    }
+    @if (error()) {<p class="error">{{ error() }}</p>}
+    <form class="composer" (ngSubmit)="send()">
+      <button type="button" class="attach" [title]="i18n.t('attachPlace')" [attr.aria-label]="i18n.t('attachPlace')" (click)="picking.set(!picking())">📍</button>
+      <input [(ngModel)]="text" name="text" maxlength="1000" [placeholder]="i18n.t('messageHint')" autocomplete="off" data-testid="chat-input" />
+      <button type="submit" class="send" [disabled]="sending()">{{ i18n.t('send') }}</button>
+    </form>
+  </div>
+} @else {
+  <p class="muted center pad">…</p>
+}
